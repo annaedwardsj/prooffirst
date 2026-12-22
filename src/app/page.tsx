@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { AnalyzeResponse } from "@/lib/types";
 import { DraftingProgress } from "./drafting-progress";
 import { ResultsTable, type ReviewRow } from "./results-table";
@@ -12,6 +12,17 @@ export default function Home() {
   const [rows, setRows] = useState<ReviewRow[]>([]);
   const [questionnaire, setQuestionnaire] = useState<File | null>(null);
   const [policyFiles, setPolicyFiles] = useState<File[]>([]);
+  const [inputsOpen, setInputsOpen] = useState(true);
+  const resultsRef = useRef<HTMLElement>(null);
+
+  // When results arrive, bring them into view (the cards are collapsed in run()).
+  useEffect(() => {
+    if (!data) return;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    requestAnimationFrame(() =>
+      resultsRef.current?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }),
+    );
+  }, [data]);
 
   async function run(form: FormData) {
     setLoading(true);
@@ -25,6 +36,7 @@ export default function Home() {
       const result = json as AnalyzeResponse;
       setData(result);
       setRows(result.results.map((r) => ({ ...r, approved: false, edited: false })));
+      setInputsOpen(false);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Something went wrong.");
     } finally {
@@ -88,7 +100,22 @@ export default function Home() {
           If your policies don&apos;t back it up, ProofFirst won&apos;t say it.
         </p>
 
-        <div className="mt-10 grid gap-6 lg:grid-cols-3">
+        {!inputsOpen && (
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-3">
+            <p className="text-sm text-slate-600">Sample and upload options are hidden while you review.</p>
+            <button
+              type="button"
+              onClick={() => setInputsOpen(true)}
+              aria-expanded={false}
+              aria-controls="pf-inputs"
+              className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50"
+            >
+              Run again or upload files ▾
+            </button>
+          </div>
+        )}
+
+        <div id="pf-inputs" hidden={!inputsOpen} className="mt-10 grid gap-6 lg:grid-cols-3">
           {/* Primary: the sample */}
           <section className="rounded-2xl bg-slate-900 p-8 text-white shadow-lg lg:col-span-2">
             <h2 className="text-2xl font-semibold">See it work in 30 seconds</h2>
@@ -149,7 +176,7 @@ export default function Home() {
         </div>
 
         {data && (
-          <section className="mt-8">
+          <section ref={resultsRef} className="mt-8 scroll-mt-6">
             {data.source === "saved_example" && (
               <div className="mb-6 rounded-xl border-2 border-amber-400 bg-amber-50 p-5 text-amber-900">
                 <p className="text-lg font-bold">SAVED EXAMPLE: not a live result</p>

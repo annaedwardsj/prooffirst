@@ -21,19 +21,20 @@ function claim(over: Partial<ModelAnswer>): ModelAnswer {
     policy_name: "Encryption Policy",
     legal_review: false,
     reason: "Directly stated.",
+    not_covered: "",
     ...over,
   };
 }
 
 test("exact quote is accepted (ignoring markdown bold, case, whitespace, curly quotes)", () => {
   assert.ok(quoteAppearsIn("customer data stored in our   production databases is encrypted at rest using AES-256.", policies[0].text));
-  const row = verifyAnswer("Q1", "Encrypted at rest?", claim({}), policies);
+  const row = verifyAnswer("Q1", "Is customer data in production databases encrypted at rest?", claim({}), policies);
   assert.equal(row.status, "supported");
   assert.equal(row.answer, "Yes, AES-256.");
 });
 
 test("made-up quote is rejected: status becomes no_evidence and answer is removed", () => {
-  const row = verifyAnswer("Q1", "Encrypted at rest?", claim({ quote: "All data is encrypted with AES-256 everywhere, always." }), policies);
+  const row = verifyAnswer("Q1", "Is customer data in production databases encrypted at rest?", claim({ quote: "All data is encrypted with AES-256 everywhere, always." }), policies);
   assert.equal(row.status, "no_evidence");
   assert.equal(row.answer, "");
   assert.equal(row.quote, "");
@@ -87,6 +88,80 @@ test("legal review is forced for absolutes, certifications, breach deadlines and
   const row = verifyAnswer("Q9", "Do you sell data?", claim({ answer: "No, we never sell personal data.", quote: "does not sell personal data to third parties", policy_name: "Privacy Policy" }), policies);
   assert.equal(row.status, "supported");
   assert.equal(row.legal_review, true);
+});
+
+test("legal review is forced for selling/sharing personal data and deletion/retention", () => {
+  assert.ok(needsLegalReview("Do you sell personal data to third parties?"));
+  assert.ok(needsLegalReview("Do you share customer data with partners?"));
+  assert.ok(needsLegalReview("Customer data is deleted within 30 days after the contract ends."));
+  assert.ok(needsLegalReview("How long do you retain logs?"));
+  assert.ok(needsLegalReview("What is your data retention period?"));
+  assert.ok(!needsLegalReview("Do you perform annual penetration tests by an independent third party?"));
+  const row = verifyAnswer(
+    "Q10",
+    "What happens to our data when the contract ends?",
+    // Valid quote with no legal words; only the answer's deletion commitment should trigger review.
+    claim({ answer: "Your data is deleted within 30 days." }),
+    policies,
+  );
+  assert.equal(row.legal_review, true);
+});
+
+test("evidence narrower than the question is forced to partial and the gap is stated", () => {
+  const row = verifyAnswer(
+    "Q5",
+    "What is the minimum TLS version for data in transit?",
+    claim({
+      status: "supported",
+      answer: "TLS 1.2 or higher over public networks.",
+      quote: "Data in transit over public networks is encrypted using TLS 1.2 or higher.",
+      not_covered: "data in transit over internal networks",
+    }),
+    policies,
+  );
+  assert.equal(row.status, "partial");
+  assert.equal(
+    row.answer,
+    "TLS 1.2 or higher over public networks. Not covered by the policies: data in transit over internal networks.",
+  );
+});
+
+test("code forces partial when the quote is scoped and the question isn't, even if the model says supported", () => {
+  const row = verifyAnswer(
+    "Q5",
+    "What is the minimum TLS version used for data in transit?",
+    claim({
+      status: "supported",
+      answer: "TLS 1.2 or higher.",
+      quote: "Data in transit over public networks is encrypted using TLS 1.2 or higher.",
+      not_covered: "",
+    }),
+    policies,
+  );
+  assert.equal(row.status, "partial");
+  assert.match(row.answer, /Not covered by the policies: internal or private networks\.$/);
+});
+
+test("a scoped quote stays supported when the question asks about that same scope", () => {
+  const row = verifyAnswer(
+    "Q4",
+    "Is customer data in production databases encrypted at rest?",
+    claim({}),
+    policies,
+  );
+  assert.equal(row.status, "supported");
+});
+
+test("fully covered answers stay supported with no gap sentence", () => {
+  const row = verifyAnswer("Q1", "Is customer data in production databases encrypted at rest?", claim({}), policies);
+  assert.equal(row.status, "supported");
+  assert.ok(!row.answer.includes("Not covered"));
+});
+
+test("a rejected quote stays no_evidence even when a gap is reported", () => {
+  const row = verifyAnswer("Q5", "TLS?", claim({ quote: "We use TLS 1.3 everywhere.", not_covered: "internal networks" }), policies);
+  assert.equal(row.status, "no_evidence");
+  assert.equal(row.answer, "");
 });
 
 test("CSV parsing finds the Question column and handles quotes/commas", () => {

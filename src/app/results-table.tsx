@@ -40,31 +40,57 @@ function StatusBadge({ status }: { status: Status }) {
   );
 }
 
-function Summary({ rows }: { rows: ReviewRow[] }) {
-  const count = (s: Status) => rows.filter((r) => r.status === s).length;
-  const items = [
-    { label: "Supported", icon: "✓", value: count("supported"), cls: "border-emerald-600 text-emerald-700" },
-    { label: "Partial", icon: "◐", value: count("partial"), cls: "border-amber-400 text-amber-700" },
-    { label: "No evidence", icon: "✕", value: count("no_evidence"), cls: "border-red-600 text-red-700" },
-    { label: "Legal review", icon: "§", value: rows.filter((r) => r.legal_review).length, cls: "border-purple-600 text-purple-700" },
-    {
-      label: "Approved",
-      icon: "👤",
-      value: `${rows.filter((r) => r.approved).length}/${rows.length}`,
-      cls: "border-slate-400 text-slate-800",
-    },
+export type Filter = Status | "legal" | "approved" | null;
+
+const FILTERS: Record<Exclude<Filter, null>, (r: ReviewRow) => boolean> = {
+  supported: (r) => r.status === "supported",
+  partial: (r) => r.status === "partial",
+  no_evidence: (r) => r.status === "no_evidence",
+  legal: (r) => r.legal_review,
+  approved: (r) => r.approved,
+};
+
+function Summary({
+  rows,
+  filter,
+  onFilter,
+}: {
+  rows: ReviewRow[];
+  filter: Filter;
+  onFilter: (f: Filter) => void;
+}) {
+  const count = (f: Exclude<Filter, null>) => rows.filter(FILTERS[f]).length;
+  const items: { key: Exclude<Filter, null>; label: string; icon: string; value: string | number; cls: string; ring: string }[] = [
+    { key: "supported", label: "Supported", icon: "✓", value: count("supported"), cls: "border-emerald-600 text-emerald-700", ring: "ring-emerald-600" },
+    { key: "partial", label: "Partial", icon: "◐", value: count("partial"), cls: "border-amber-400 text-amber-700", ring: "ring-amber-400" },
+    { key: "no_evidence", label: "No evidence", icon: "✕", value: count("no_evidence"), cls: "border-red-600 text-red-700", ring: "ring-red-600" },
+    { key: "legal", label: "Legal review", icon: "§", value: count("legal"), cls: "border-purple-600 text-purple-700", ring: "ring-purple-600" },
+    { key: "approved", label: "Approved", icon: "👤", value: `${count("approved")}/${rows.length}`, cls: "border-slate-400 text-slate-800", ring: "ring-slate-500" },
   ];
   return (
     <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-      {items.map((i) => (
-        <div key={i.label} className={`rounded-2xl border-t-8 bg-white p-5 shadow-sm ${i.cls}`}>
-          <div className="text-5xl font-bold tabular-nums leading-none sm:text-6xl">{i.value}</div>
-          <div className="mt-3 flex items-center gap-2 text-lg font-semibold">
-            <span aria-hidden="true">{i.icon}</span>
-            {i.label}
-          </div>
-        </div>
-      ))}
+      {items.map((i) => {
+        const active = filter === i.key;
+        const dimmed = filter !== null && !active;
+        return (
+          <button
+            key={i.key}
+            type="button"
+            onClick={() => onFilter(active ? null : i.key)}
+            aria-pressed={active}
+            title={active ? "Show all rows" : `Show only: ${i.label}`}
+            className={`rounded-2xl border-t-8 bg-white p-5 text-left shadow-sm transition hover:shadow-md focus:outline-none focus-visible:ring-4 ${i.ring} ${i.cls} ${
+              active ? "ring-4" : ""
+            } ${dimmed ? "opacity-50 hover:opacity-80" : ""}`}
+          >
+            <div className="text-5xl font-bold tabular-nums leading-none sm:text-6xl">{i.value}</div>
+            <div className="mt-3 flex items-center gap-2 text-lg font-semibold">
+              <span aria-hidden="true">{i.icon}</span>
+              {i.label}
+            </div>
+          </button>
+        );
+      })}
     </div>
   );
 }
@@ -183,10 +209,29 @@ function Row({ row, onChange }: { row: ReviewRow; onChange: (r: ReviewRow) => vo
 }
 
 export function ResultsTable({ rows, onChange }: { rows: ReviewRow[]; onChange: (rows: ReviewRow[]) => void }) {
+  const [filter, setFilter] = useState<Filter>(null);
+  const visible = filter ? rows.filter(FILTERS[filter]) : rows;
+
   return (
     <div>
-      <Summary rows={rows} />
-      <div className="mt-6 overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <Summary rows={rows} filter={filter} onFilter={setFilter} />
+      <p className="mt-4 flex flex-wrap items-center gap-3 text-sm text-slate-600" aria-live="polite">
+        {filter ? (
+          <>
+            Showing {visible.length} of {rows.length} rows.
+            <button
+              type="button"
+              onClick={() => setFilter(null)}
+              className="font-medium text-blue-700 hover:underline"
+            >
+              Show all
+            </button>
+          </>
+        ) : (
+          <>Tip: click a box above to show only those rows.</>
+        )}
+      </p>
+      <div className="mt-3 overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
         <table className="w-full border-collapse text-left">
           <thead className="bg-slate-100 text-sm uppercase tracking-wide text-slate-600">
             <tr>
@@ -198,9 +243,16 @@ export function ResultsTable({ rows, onChange }: { rows: ReviewRow[]; onChange: 
             </tr>
           </thead>
           <tbody>
-            {rows.map((r) => (
+            {visible.map((r) => (
               <Row key={r.id} row={r} onChange={(updated) => onChange(rows.map((x) => (x.id === r.id ? updated : x)))} />
             ))}
+            {visible.length === 0 && (
+              <tr>
+                <td colSpan={5} className="p-8 text-center text-slate-500">
+                  No rows match this filter.
+                </td>
+              </tr>
+            )}
           </tbody>
         </table>
       </div>

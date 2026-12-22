@@ -64,7 +64,9 @@ A list of our subprocessors is published on our website and updated when it chan
   },
 ];
 
-// 10 fully answered, 2 partly answered (11-12), 3 not answered (13-15).
+// Q11-12 are partly answered; Q2, Q4 and Q5 are partial too, because the evidence is narrower
+// than the question (production systems only, production databases only, public networks only).
+// Q13-15 are not answered at all.
 export const SAMPLE_QUESTIONS: Question[] = [
   { id: "Q1", text: "Do you require multi-factor authentication for access to production systems?" },
   { id: "Q2", text: "How often are user access rights reviewed?" },
@@ -78,7 +80,7 @@ export const SAMPLE_QUESTIONS: Question[] = [
   { id: "Q10", text: "What happens to our data when the contract ends?" },
   { id: "Q11", text: "Is all data, including backups and application logs, encrypted at rest?" },
   { id: "Q12", text: "Can customer data be hosted in both the EU and the US?" },
-  { id: "Q13", text: "Are you SOC 2 Type II certified?" },
+  { id: "Q13", text: "Do you have a current SOC 2 Type II report?" },
   { id: "Q14", text: "Do you perform annual penetration tests by an independent third party?" },
   { id: "Q15", text: "Do you run background checks on new employees?" },
 ];
