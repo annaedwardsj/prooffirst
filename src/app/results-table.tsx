@@ -8,27 +8,61 @@ export interface ReviewRow extends ResultRow {
   edited: boolean;
 }
 
-const STATUS_STYLE: Record<Status, { label: string; badge: string; row: string }> = {
-  supported: { label: "Supported", badge: "bg-green-100 text-green-800 border-green-300", row: "border-l-green-500" },
-  partial: { label: "Partial", badge: "bg-amber-100 text-amber-800 border-amber-300", row: "border-l-amber-500" },
-  no_evidence: { label: "No evidence", badge: "bg-red-100 text-red-800 border-red-300", row: "border-l-red-500" },
+// Colour is never the only signal: every badge also has an icon and a word.
+const STATUS_STYLE: Record<Status, { label: string; icon: string; badge: string; row: string }> = {
+  supported: {
+    label: "Supported",
+    icon: "✓",
+    badge: "bg-emerald-600 text-white",
+    row: "border-l-emerald-600 bg-white",
+  },
+  partial: {
+    label: "Partial",
+    icon: "◐",
+    badge: "bg-amber-400 text-amber-950",
+    row: "border-l-amber-400 bg-white",
+  },
+  no_evidence: {
+    label: "No evidence",
+    icon: "✕",
+    badge: "bg-red-600 text-white",
+    row: "border-l-red-600 bg-red-50",
+  },
 };
+
+function StatusBadge({ status }: { status: Status }) {
+  const s = STATUS_STYLE[status];
+  return (
+    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-sm font-semibold ${s.badge}`}>
+      <span aria-hidden="true">{s.icon}</span>
+      {s.label}
+    </span>
+  );
+}
 
 function Summary({ rows }: { rows: ReviewRow[] }) {
   const count = (s: Status) => rows.filter((r) => r.status === s).length;
   const items = [
-    { label: "Supported", value: count("supported"), cls: "bg-green-50 text-green-800" },
-    { label: "Partial", value: count("partial"), cls: "bg-amber-50 text-amber-800" },
-    { label: "No evidence", value: count("no_evidence"), cls: "bg-red-50 text-red-800" },
-    { label: "Legal review", value: rows.filter((r) => r.legal_review).length, cls: "bg-purple-50 text-purple-800" },
-    { label: "Approved", value: `${rows.filter((r) => r.approved).length} / ${rows.length}`, cls: "bg-gray-50 text-gray-800" },
+    { label: "Supported", icon: "✓", value: count("supported"), cls: "border-emerald-600 text-emerald-700" },
+    { label: "Partial", icon: "◐", value: count("partial"), cls: "border-amber-400 text-amber-700" },
+    { label: "No evidence", icon: "✕", value: count("no_evidence"), cls: "border-red-600 text-red-700" },
+    { label: "Legal review", icon: "§", value: rows.filter((r) => r.legal_review).length, cls: "border-purple-600 text-purple-700" },
+    {
+      label: "Approved",
+      icon: "👤",
+      value: `${rows.filter((r) => r.approved).length}/${rows.length}`,
+      cls: "border-slate-400 text-slate-800",
+    },
   ];
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+    <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
       {items.map((i) => (
-        <div key={i.label} className={`rounded-lg p-3 ${i.cls}`}>
-          <div className="text-2xl font-bold">{i.value}</div>
-          <div className="text-sm">{i.label}</div>
+        <div key={i.label} className={`rounded-2xl border-t-8 bg-white p-5 shadow-sm ${i.cls}`}>
+          <div className="text-5xl font-bold tabular-nums leading-none sm:text-6xl">{i.value}</div>
+          <div className="mt-3 flex items-center gap-2 text-lg font-semibold">
+            <span aria-hidden="true">{i.icon}</span>
+            {i.label}
+          </div>
         </div>
       ))}
     </div>
@@ -42,20 +76,18 @@ function Row({ row, onChange }: { row: ReviewRow; onChange: (r: ReviewRow) => vo
   const style = STATUS_STYLE[row.status];
 
   return (
-    <tr className={`border-b border-l-4 align-top ${style.row}`}>
-      <td className="p-3 font-mono text-xs text-gray-500">{row.id}</td>
-      <td className="p-3 text-sm">{row.question}</td>
-      <td className="p-3">
-        <span className={`inline-block whitespace-nowrap rounded border px-2 py-0.5 text-xs font-semibold ${style.badge}`}>
-          {style.label}
-        </span>
+    <tr className={`border-b border-l-8 border-b-slate-200 align-top ${style.row}`}>
+      <td className="p-4 font-mono text-sm text-slate-500">{row.id}</td>
+      <td className="p-4 text-base font-medium text-slate-900">{row.question}</td>
+      <td className="p-4">
+        <StatusBadge status={row.status} />
         {row.legal_review && (
-          <span className="mt-1 block w-fit whitespace-nowrap rounded border border-purple-300 bg-purple-100 px-2 py-0.5 text-xs font-semibold text-purple-800">
-            Legal review
+          <span className="mt-2 flex w-fit items-center gap-1 whitespace-nowrap rounded-full border border-purple-300 bg-purple-50 px-3 py-0.5 text-xs font-semibold text-purple-800">
+            <span aria-hidden="true">§</span> Legal review
           </span>
         )}
       </td>
-      <td className="p-3 text-sm">
+      <td className="p-4 text-base text-slate-800">
         {editing ? (
           <div>
             <textarea
@@ -95,9 +127,12 @@ function Row({ row, onChange }: { row: ReviewRow; onChange: (r: ReviewRow) => vo
             {row.edited && <span className="ml-1 text-xs text-gray-500">(edited)</span>}
           </p>
         ) : (
-          <p className="italic text-gray-500">No answer: not supported by the policies.</p>
+          <p className="flex items-center gap-2 font-semibold text-red-700">
+            <span aria-hidden="true" className="flex h-6 w-6 items-center justify-center rounded-full bg-red-600 text-sm text-white">✕</span>
+            No evidence found. We won&apos;t guess.
+          </p>
         )}
-        <p className="mt-1 text-xs text-gray-500">{row.reason}</p>
+        <p className="mt-1 text-sm text-slate-500">{row.reason}</p>
         {row.quote && (
           <div className="mt-2">
             <button
@@ -117,7 +152,7 @@ function Row({ row, onChange }: { row: ReviewRow; onChange: (r: ReviewRow) => vo
           </div>
         )}
       </td>
-      <td className="p-3">
+      <td className="p-4">
         <div className="flex flex-col gap-2">
           <button
             type="button"
@@ -151,15 +186,15 @@ export function ResultsTable({ rows, onChange }: { rows: ReviewRow[]; onChange: 
   return (
     <div>
       <Summary rows={rows} />
-      <div className="mt-4 overflow-x-auto rounded-lg border">
+      <div className="mt-6 overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
         <table className="w-full border-collapse text-left">
-          <thead className="bg-gray-100 text-xs uppercase text-gray-600">
+          <thead className="bg-slate-100 text-sm uppercase tracking-wide text-slate-600">
             <tr>
-              <th className="p-3">#</th>
-              <th className="p-3">Question</th>
-              <th className="p-3">Status</th>
-              <th className="p-3">Answer &amp; evidence</th>
-              <th className="p-3">Review</th>
+              <th className="p-4">#</th>
+              <th className="p-4">Question</th>
+              <th className="p-4">Status</th>
+              <th className="p-4">Answer &amp; evidence</th>
+              <th className="p-4">Review</th>
             </tr>
           </thead>
           <tbody>
