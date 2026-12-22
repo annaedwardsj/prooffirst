@@ -35,7 +35,7 @@ export function DraftingProgress() {
         <div className="h-full rounded-full bg-emerald-600 transition-[width] duration-300" style={{ width: `${estimate}%` }} />
         <div className="pf-shimmer absolute inset-0 bg-gradient-to-r from-transparent via-white/50 to-transparent" />
       </div>
-      <p className="mt-1 text-xs text-slate-500">Estimated. Usually 10–30 seconds for the sample.</p>
+      <p className="mt-1 text-xs text-slate-500">Estimated. Usually under 10 seconds for the sample.</p>
 
       <ol className="mt-5 space-y-2">
         {STEPS.map((s, i) => {
