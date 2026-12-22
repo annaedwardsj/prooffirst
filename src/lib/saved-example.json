@@ -1,0 +1,157 @@
+{
+  "savedAt": "2026-12-21",
+  "model": "claude-sonnet-5-5",
+  "source": "saved_example",
+  "results": [
+    {
+      "id": "Q1",
+      "question": "Do you require multi-factor authentication for access to production systems?",
+      "answer": "Yes. All employees and contractors must use multi-factor authentication (MFA) to access production systems, email, and the source code repository.",
+      "status": "supported",
+      "quote": "All employees and contractors must use multi-factor authentication (MFA) to access production systems, email, and the source code repository.",
+      "policy_name": "Access Control Policy",
+      "legal_review": false,
+      "reason": "The quote directly states MFA is required for production systems."
+    },
+    {
+      "id": "Q2",
+      "question": "How often are user access rights reviewed?",
+      "answer": "Access rights to production systems are reviewed quarterly by the Security team. The policy does not state a review frequency for access to other systems.",
+      "status": "partial",
+      "quote": "Access rights to production systems are reviewed quarterly by the Security team.",
+      "policy_name": "Access Control Policy",
+      "legal_review": false,
+      "reason": "The quote covers only production systems, not user access rights in general."
+    },
+    {
+      "id": "Q3",
+      "question": "How quickly is access removed when an employee leaves?",
+      "answer": "Access is revoked within 24 hours of the employee's or contractor's last working day.",
+      "status": "supported",
+      "quote": "When an employee or contractor leaves the company, all of their access is revoked within 24 hours of their last working day.",
+      "policy_name": "Access Control Policy",
+      "legal_review": false,
+      "reason": "The quote directly states the revocation timeframe."
+    },
+    {
+      "id": "Q4",
+      "question": "Is customer data encrypted at rest? If so, with what algorithm?",
+      "answer": "Yes. Customer data stored in production databases is encrypted at rest using AES-256.",
+      "status": "supported",
+      "quote": "Customer data stored in our production databases is encrypted at rest using AES-256.",
+      "policy_name": "Encryption Policy",
+      "legal_review": false,
+      "reason": "The quote states encryption at rest and the algorithm."
+    },
+    {
+      "id": "Q5",
+      "question": "What is the minimum TLS version used for data in transit?",
+      "answer": "Data in transit over public networks is encrypted using TLS 1.2 or higher, so the minimum version is TLS 1.2.",
+      "status": "supported",
+      "quote": "Data in transit over public networks is encrypted using TLS 1.2 or higher.",
+      "policy_name": "Encryption Policy",
+      "legal_review": false,
+      "reason": "The quote states the minimum TLS version for data in transit over public networks."
+    },
+    {
+      "id": "Q6",
+      "question": "How often are encryption keys rotated?",
+      "answer": "Encryption keys are managed in the cloud provider's key management service and are rotated annually.",
+      "status": "supported",
+      "quote": "Encryption keys are managed in our cloud provider's key management service and are rotated annually.",
+      "policy_name": "Encryption Policy",
+      "legal_review": false,
+      "reason": "The quote directly states the key rotation frequency."
+    },
+    {
+      "id": "Q7",
+      "question": "Will you notify us of a data breach, and within what timeframe?",
+      "answer": "If a confirmed security breach affects customer data, Larkspur Analytics will notify affected customers within 72 hours of confirming the breach.",
+      "status": "supported",
+      "quote": "If a confirmed security breach affects customer data, Larkspur Analytics will notify affected customers within 72 hours of confirming the breach.",
+      "policy_name": "Incident Response Policy",
+      "legal_review": true,
+      "reason": "The quote states both the notification commitment and the 72-hour timeframe; breach notification deadlines require legal review."
+    },
+    {
+      "id": "Q8",
+      "question": "How often is your incident response plan tested?",
+      "answer": "The incident response plan is tested at least once a year through a tabletop exercise.",
+      "status": "supported",
+      "quote": "The incident response plan is tested at least once a year through a tabletop exercise.",
+      "policy_name": "Incident Response Policy",
+      "legal_review": false,
+      "reason": "The quote directly states the testing frequency and method."
+    },
+    {
+      "id": "Q9",
+      "question": "Do you sell personal data to third parties?",
+      "answer": "Larkspur Analytics does not sell personal data to third parties.",
+      "status": "supported",
+      "quote": "Larkspur Analytics does not sell personal data to third parties.",
+      "policy_name": "Privacy Policy",
+      "legal_review": false,
+      "reason": "The quote directly answers the question."
+    },
+    {
+      "id": "Q10",
+      "question": "What happens to our data when the contract ends?",
+      "answer": "Customer data is deleted within 30 days after the customer's contract ends.",
+      "status": "supported",
+      "quote": "Customer data is deleted within 30 days after the customer's contract ends.",
+      "policy_name": "Privacy Policy",
+      "legal_review": false,
+      "reason": "The quote directly states what happens to customer data after contract end."
+    },
+    {
+      "id": "Q11",
+      "question": "Is all data, including backups and application logs, encrypted at rest?",
+      "answer": "Partially covered: customer data in production databases and database backups are encrypted at rest. The policies do not address application logs or all data.",
+      "status": "partial",
+      "quote": "Database backups are encrypted at rest using the same standard as production data.",
+      "policy_name": "Encryption Policy",
+      "legal_review": true,
+      "reason": "Covers backups but not application logs or all data; the question implies an absolute claim."
+    },
+    {
+      "id": "Q12",
+      "question": "Can customer data be hosted in both the EU and the US?",
+      "answer": "The policy states customer data is stored in data centers located in the United States. It does not mention hosting in the EU.",
+      "status": "partial",
+      "quote": "Customer data is stored in data centers located in the United States.",
+      "policy_name": "Privacy Policy",
+      "legal_review": false,
+      "reason": "Confirms US hosting but says nothing about EU hosting availability."
+    },
+    {
+      "id": "Q13",
+      "question": "Are you SOC 2 Type II certified?",
+      "answer": "",
+      "status": "no_evidence",
+      "quote": "",
+      "policy_name": "",
+      "legal_review": true,
+      "reason": "No policy mentions SOC 2 or any certification."
+    },
+    {
+      "id": "Q14",
+      "question": "Do you perform annual penetration tests by an independent third party?",
+      "answer": "",
+      "status": "no_evidence",
+      "quote": "",
+      "policy_name": "",
+      "legal_review": false,
+      "reason": "No policy addresses penetration testing; only tabletop exercises for incident response are mentioned."
+    },
+    {
+      "id": "Q15",
+      "question": "Do you run background checks on new employees?",
+      "answer": "",
+      "status": "no_evidence",
+      "quote": "",
+      "policy_name": "",
+      "legal_review": false,
+      "reason": "No policy addresses background checks on employees."
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+# Files that should never be uploaded to Vercel
+prooffirst-session.txt
+.env*
+node_modules
+.next
