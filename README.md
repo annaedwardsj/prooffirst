@@ -1,36 +1,70 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ProofFirst
 
-## Getting Started
+**Security questionnaires, answered with proof.**
+If your policies don't back it up, ProofFirst won't say it.
 
-First, run the development server:
+ProofFirst drafts answers to security questionnaires from your own policy documents, and refuses to answer when the policies don't contain the evidence.
+
+> Drafts for human review. Not legal advice.
+
+## What it does
+
+- Upload a questionnaire (`.xlsx` or `.csv` with a "Question" column) and your policies (`.txt` or `.md`), or click **Try the sample** (a fictional startup, Larkspur Analytics: 4 policies, 15 questions).
+- Each question gets a status: **Supported**, **Partial** or **No evidence**, with an exact source quote and the policy it came from.
+- Answers that need a lawyer's eye are flagged for **legal review**.
+- Review in a table: filter by status, expand source quotes, edit and approve answers.
+- Export to Excel. Any row not approved by a person says **NEEDS REVIEW**.
+
+## How it works
+
+1. The server sends the policies and questions to the Claude API in small batches and asks for structured JSON per question: answer, status, quote, policy name, legal review flag, reason, and what the evidence doesn't cover.
+2. **Code checks every quote** against the named policy. If the quote isn't found word for word, the answer is removed and the status becomes *No evidence*.
+3. **Narrow evidence is partial.** If the quote covers less than the question asks (for example only production systems, or only public networks), the status is set to *Partial* and the answer states what isn't covered. This is enforced in code as well as in the prompt.
+4. **Legal review is enforced in code** for absolute promises ("always", "never"), certifications, breach-notice deadlines, liability, selling or sharing personal data, and data deletion or retention commitments.
+5. Uploaded text is treated as data, never as instructions.
+6. If Claude can't be reached, the sample falls back to a stored run, clearly labelled **SAVED EXAMPLE**.
+
+There is no database and no login. Nothing is stored on the server.
+
+## Run it locally
+
+Requires Node.js 20 or later.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Create a file called `.env.local` in the project folder containing your Anthropic API key (this file is git-ignored; never commit it):
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```
+ANTHROPIC_API_KEY=your-key-here
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Optionally set `CLAUDE_MODEL` to use a different model (default: `claude-sonnet-5-5`).
 
-## Learn More
+Then:
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npm run dev      # start at http://localhost:3000
+npm test         # run the tests
+npm run build    # production build
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Deploy
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+On Vercel, add `ANTHROPIC_API_KEY` under Project → Settings → Environment Variables. The key is read only on the server. Anyone with the site's link can use your API credits, so set a spend limit in the Anthropic Console.
 
-## Deploy on Vercel
+## Project layout
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- `src/app/page.tsx` – home page and results
+- `src/app/results-table.tsx` – results table, filters, edit and approve
+- `src/app/api/analyze/route.ts` – reads uploads, calls Claude, checks answers
+- `src/app/api/export/route.ts` – builds the Excel file
+- `src/lib/verify.ts` – quote check, scope check and legal-review rules
+- `src/lib/claude.ts` – Claude API call and prompt
+- `src/lib/sample.ts` – sample policies and questions
+- `tests/` – automated tests
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+---
+
+Drafts for human review. Not legal advice.
